@@ -1,0 +1,242 @@
+import "../src/Lib.wang" as k;
+
+fn Eq(a: float64, b: float64, eps: float64) -> bool {
+    return Math.Abs(a - b) <= eps;
+}
+
+@Test
+fn FormulaCountsWater() {
+    let c: k.Chem = k.NewChem();
+    let m: Map<string, int32> = c.Counts("H2O");
+    Assert(m.Get("H") == 2);
+    Assert(m.Get("O") == 1);
+}
+
+@Test
+fn FormulaCountsNested() {
+    let c: k.Chem = k.NewChem();
+    let m: Map<string, int32> = c.Counts("Fe2(SO4)3");
+    Assert(m.Get("Fe") == 2);
+    Assert(m.Get("S") == 3);
+    Assert(m.Get("O") == 12);
+}
+
+@Test
+fn FormulaCountsHydrate() {
+    let c: k.Chem = k.NewChem();
+    let m: Map<string, int32> = c.Counts("CuSO4·5H2O");
+    Assert(m.Get("Cu") == 1);
+    Assert(m.Get("S") == 1);
+    Assert(m.Get("O") == 9);
+    Assert(m.Get("H") == 10);
+}
+
+@Test
+fn MolarMassMatchesTextbook() {
+    let c: k.Chem = k.NewChem();
+    Assert(Eq(c.MolarMass("H2O"), 18.015, 0.01));
+    Assert(Eq(c.MolarMass("CaCO3"), 100.086, 0.05));
+    Assert(Eq(c.MolarMass("NaOH"), 39.997, 0.05));
+}
+
+@Test
+fn BalancesWaterSynthesis() {
+    let c: k.Chem = k.NewChem();
+    let rs: List<string> = List.New();
+    rs.Push("H2");
+    rs.Push("O2");
+    let ps: List<string> = List.New();
+    ps.Push("H2O");
+    let b: k.Balance = c.Balance(2, rs, ps);
+    Assert(b.Ok);
+    Assert(b.Coefs.Get(0) == 2);
+    Assert(b.Coefs.Get(1) == 1);
+    Assert(b.Coefs.Get(2) == 2);
+}
+
+@Test
+fn BalancesIronOxidation() {
+    let c: k.Chem = k.NewChem();
+    let rs: List<string> = List.New();
+    rs.Push("Fe");
+    rs.Push("O2");
+    let ps: List<string> = List.New();
+    ps.Push("Fe3O4");
+    let b: k.Balance = c.Balance(2, rs, ps);
+    Assert(b.Ok);
+    Assert(b.Coefs.Get(0) == 3);
+    Assert(b.Coefs.Get(1) == 2);
+    Assert(b.Coefs.Get(2) == 1);
+}
+
+@Test
+fn BalancesMethaneCombustion() {
+    let c: k.Chem = k.NewChem();
+    let rs: List<string> = List.New();
+    rs.Push("CH4");
+    rs.Push("O2");
+    let ps: List<string> = List.New();
+    ps.Push("CO2");
+    ps.Push("H2O");
+    let b: k.Balance = c.Balance(2, rs, ps);
+    Assert(b.Ok);
+    Assert(b.Coefs.Get(0) == 1);
+    Assert(b.Coefs.Get(1) == 2);
+    Assert(b.Coefs.Get(2) == 1);
+    Assert(b.Coefs.Get(3) == 2);
+}
+
+@Test
+fn BalancesSodaAndAcid() {
+    let c: k.Chem = k.NewChem();
+    let rs: List<string> = List.New();
+    rs.Push("Na2CO3");
+    rs.Push("HCl");
+    let ps: List<string> = List.New();
+    ps.Push("NaCl");
+    ps.Push("H2O");
+    ps.Push("CO2");
+    let b: k.Balance = c.Balance(2, rs, ps);
+    Assert(b.Ok);
+    Assert(b.Coefs.Get(0) == 1);
+    Assert(b.Coefs.Get(1) == 2);
+    Assert(b.Coefs.Get(2) == 2);
+    Assert(b.Coefs.Get(3) == 1);
+    Assert(b.Coefs.Get(4) == 1);
+}
+
+@Test
+fn SolubilityTable() {
+    let c: k.Chem = k.NewChem();
+    Assert(c.Solubility("KNO3") == k.SOL_SOLUBLE);
+    Assert(c.Solubility("AgCl") == k.SOL_INSOLUBLE);
+    Assert(c.Solubility("BaSO4") == k.SOL_INSOLUBLE);
+    Assert(c.Solubility("CaSO4") == k.SOL_SLIGHT);
+    Assert(c.Solubility("Cu(OH)2") == k.SOL_INSOLUBLE);
+    Assert(c.Solubility("NaOH") == k.SOL_SOLUBLE);
+    Assert(c.SolubilityWord("AgCl") == "不");
+}
+
+@Test
+fn SaltFormulaFromIons() {
+    let c: k.Chem = k.NewChem();
+    Assert(c.SaltOf("Al", "SO4") == "Al2(SO4)3");
+    Assert(c.SaltOf("Na", "CO3") == "Na2CO3");
+    Assert(c.SaltOf("Ca", "OH") == "Ca(OH)2");
+    Assert(c.SaltOf("Fe3", "OH") == "Fe(OH)3");
+}
+
+@Test
+fn PeriodicTableLookups() {
+    let c: k.Chem = k.NewChem();
+    Assert(c.SymbolOf(26) == "Fe");
+    Assert(c.NameOf(26) == "铁");
+    Assert(c.GroupOf(17) == 17);
+    Assert(c.PeriodOf(20) == 4);
+    Assert(c.CategoryOf(11) == k.CAT_ALKALI);
+    Assert(c.Known(36));
+    Assert(!c.Known(99));
+    Assert(c.Find("Cu").Z == 29);
+}
+
+@Test
+fn ZincAndHydrochloricAcid() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("Zn", "HCl");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("ZnCl2"));
+    Assert(r.Products.Contains("H2"));
+    Assert(r.Phenomena.Len() > 0);
+    Assert(Eq(c.MolarMass(r.Products.Get(0)), 136.315, 0.1));
+}
+
+@Test
+fn CopperCannotDisplaceHydrogen() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("Cu", "HCl");
+    Assert(!r.Ok);
+    Assert(r.Note.Contains("氢"));
+}
+
+@Test
+fn Neutralisation() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("HCl", "NaOH");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("NaCl"));
+    Assert(r.Products.Contains("H2O"));
+    Assert(r.Phenomena.Get(0).Contains("放热"));
+}
+
+@Test
+fn CarbonatePlusAcidReleasesGas() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("CaCO3", "HCl");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("CaCl2"));
+    Assert(r.Products.Contains("CO2"));
+    Assert(r.Phenomena.Get(0).Contains("气泡"));
+    Assert(r.Coefs.Get(0) == 1);
+    Assert(r.Coefs.Get(1) == 2);
+}
+
+@Test
+fn SilverNitratePlusSaltPrecipitates() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("AgNO3", "NaCl");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("AgCl"));
+    Assert(r.Phenomena.Get(0).Contains("沉淀"));
+    Assert(r.Phenomena.Get(0).Contains("白色"));
+}
+
+@Test
+fn IronDisplacesCopper() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("Fe", "CuSO4");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("FeSO4"));
+    Assert(r.Products.Contains("Cu"));
+    Assert(r.Equation.Contains("Fe"));
+}
+
+@Test
+fn CarbonDioxideTurnsLimewaterMilky() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("CO2", "Ca(OH)2");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("CaCO3"));
+    Assert(r.Products.Contains("H2O"));
+    Assert(r.Phenomena.Get(0).Contains("沉淀"));
+}
+
+@Test
+fn DecompositionOfLimestone() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.Decompose("CaCO3");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("CaO"));
+    Assert(r.Products.Contains("CO2"));
+    Assert(r.Coefs.Get(0) == 1);
+}
+
+@Test
+fn CombustionOfMethane() {
+    let c: k.Chem = k.NewChem();
+    let r: k.Reaction = c.React("CH4", "O2");
+    Assert(r.Ok);
+    Assert(r.Products.Contains("CO2"));
+    Assert(r.Products.Contains("H2O"));
+}
+
+@Test
+fn SolutionMath() {
+    let c: k.Chem = k.NewChem();
+    Assert(Eq(c.PH(0.01), 2.0, 0.001));
+    Assert(Eq(c.HFromPH(3.0), 0.001, 0.000001));
+    Assert(Eq(c.GasVolumeL(1.0), 22.4, 0.0001));
+    Assert(Eq(c.Moles(100.0, "CaCO3"), 0.999, 0.01));
+    Assert(Eq(c.Molarity(0.5, 2.0), 0.25, 0.0001));
+    Assert(Eq(c.DiluteVolume(1.0, 0.1, 0.1), 1.0, 0.0001));
+    Assert(Eq(c.NeutralizeVolume(0.1, 0.025, 0.1), 0.025, 0.0001));
+}
