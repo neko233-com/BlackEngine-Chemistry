@@ -80,11 +80,38 @@ AgNO3 + NaCl = AgCl + NaNO3       -> 1 1 1 1
 | `CuSO4·5H2O` | Cu1 S1 O9 H10 |
 | `Ca(OH)2` | Ca1 O2 H2 |
 
+## 氧化还原（酸性介质）
+
+`BalanceIon` 在元素矩阵之外**多加一行电荷平衡**，并支持把电子 `e` 当成一个物种，所以半反应能靠
+零空间自动解出来，而不是背表：
+
+| 调用 | 结果 |
+| --- | --- |
+| `HalfReduction("MnO4")` | `MnO4 + 8H + 5e = Mn2 + 4H2O`，`Electrons = 5` |
+| `HalfReduction("Cr2O7")` | `Cr2O7 + 14H + 6e = 2Cr3 + 7H2O`，`Electrons = 6` |
+| `HalfOxidation("Fe2")` | `Fe2 = Fe3 + e`，`Electrons = 1` |
+| `Redox("MnO4", "Fe2")` | `MnO4 + 5Fe2 + 8H = Mn2 + 5Fe3 + 4H2O` |
+| `Redox("Cr2O7", "Cl")` | `Cr2O7 + 6Cl + 14H = 2Cr3 + 3Cl2 + 7H2O` |
+
+坑在这里：离子式把电荷写成尾随数字（`Fe3` = Fe³⁺、`SO4` = SO₄²⁻），直接数原子会把 `Fe3` 读成
+三个铁。`AtomFormula` 只在“尾数等于表中电荷”时去掉末位——`Fe3`→`Fe`，而 `MnO4` 的 4 ≠ 1，
+保留为 4 个氧。没有这一步，`MnO4⁻` 的半反应会解出 `2MnO4 + 16H + 12e = Mn2 + 8H2O`（锰不平）。
+
+## 接引擎（`src/Adapter.wang`）
+
+| 函数 | 用途 |
+| --- | --- |
+| `PhenomenonCode(text)` | 现象文本 → `FX_*` 效果码（沉淀/气泡/褪色/变色/放热/气味） |
+| `EventOf(reaction)` | 整条反应选一个最强表现：沉淀 > 气泡 > 其他 |
+| `PackCoefs(reaction)` | 系数转 float 列表，渲染侧直接用来定气泡量 |
+| `GasMoles(reaction)` | 生成气体总摩尔数，用于气球/冒泡动画 |
+
 ## 已知边界
 
 - 45 个元素（1–36 号 + Ag Sn I Ba Au Hg Pb），其余 `Z = 0` / `Known = false`。
-- 22 个常见离子；没有 `MnO4⁻`、`Cr2O7²⁻` 等，所以不建模氧化还原。
-- 不做氧化还原半反应配平、不做到平衡常数 / Ksp、除燃烧外不做有机。
+- 29 个离子，含 `MnO4⁻`、`Cr2O7²⁻`、`CrO4²⁻`、`ClO⁻`、`S2O3²⁻`。
+- 氧化还原只做**酸性介质**：这是高中教材的范围，硬凑碱性通道会教出错误产物。
+- 不做平衡常数 / Ksp、不做电极电势计算、除燃烧外不做有机。
 - `React` 只覆盖上面列的规则，其余返回 `Ok = false` 并给出中文 `Note`（例如“排在氢之后”）。
 
 ## Wang 语言坑

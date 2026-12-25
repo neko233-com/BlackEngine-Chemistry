@@ -1,6 +1,6 @@
 [package]
 name = "blackengine-chemistry"
-version = "0.1.0"
+version = "0.2.0"
 entry = "src/Lib.wang"
-description = "Teaching-grade chemistry for BlackEngine games: periodic table (Z 1-36 + textbook extras), ions, solubility table, formula parsing, equation balancing and a reaction rule engine that returns the phenomena a game can show"
+description = "Teaching-grade chemistry for BlackEngine games: periodic table (Z 1-36 + textbook extras), ions, solubility table, formula parsing, equation balancing, ionic/charge-aware balancing, redox half reactions (MnO4-, Cr2O7^2-), and a reaction rule engine that returns the phenomena a game can show"
 authors = ["Neko"]

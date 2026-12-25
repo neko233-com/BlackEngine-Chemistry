@@ -1,0 +1,71 @@
+// Engine connector: turns chemistry results into the small integers and flat
+// arrays a game loop can switch on. No parsing of Chinese text at runtime --
+// the codes are decided once, here, and every player sees the same mapping.
+import "./Lib.wang" as p;
+
+// FX codes for the presentation layer.
+pub let FX_NONE: int32 = 0;
+pub let FX_PRECIPITATE: int32 = 1;   // 沉淀
+pub let FX_GAS: int32 = 2;           // 气泡 / 气体
+pub let FX_FADE: int32 = 3;          // 褪色 / 变浅
+pub let FX_COLOR_SHIFT: int32 = 4;   // 变色（变绿、变红等）
+pub let FX_HEAT: int32 = 5;          // 放热 / 发光
+pub let FX_SMELL: int32 = 6;         // 刺激性气味
+
+// First matching code wins, in order of how visible the effect is.
+pub fn PhenomenonCode(text: string) -> int32 {
+    if (text.Contains("沉淀")) { return FX_PRECIPITATE; }
+    if (text.Contains("气泡") || text.Contains("气体")) { return FX_GAS; }
+    if (text.Contains("褪")) { return FX_FADE; }
+    if (text.Contains("变")) { return FX_COLOR_SHIFT; }
+    if (text.Contains("放热") || text.Contains("发光") || text.Contains("燃烧")) { return FX_HEAT; }
+    if (text.Contains("气味") || text.Contains("刺激")) { return FX_SMELL; }
+    return FX_NONE;
+}
+
+// The strongest effect of a reaction: any precipitate or gas outranks a colour
+// change, so the player gets one clear thing to look at.
+pub fn EventOf(r: p.Reaction) -> int32 {
+    if (!r.Ok) { return FX_NONE; }
+    var gas: bool = false;
+    var prec: bool = false;
+    var other: int32 = FX_NONE;
+    var i: int32 = 0;
+    while (i < r.Phenomena.Len()) {
+        let c: int32 = PhenomenonCode(r.Phenomena.Get(i));
+        if (c == FX_GAS) { gas = true; }
+        if (c == FX_PRECIPITATE) { prec = true; }
+        if (c != FX_NONE && other == FX_NONE) { other = c; }
+        i += 1;
+    }
+    if (prec) { return FX_PRECIPITATE; }
+    if (gas) { return FX_GAS; }
+    return other;
+}
+
+// Coefficients as floats, so the renderer can size bubbles/particles without
+// converting. Index order is reactants then products, as in Reaction.Coefs.
+pub fn PackCoefs(r: p.Reaction) -> List<float64> {
+    let out: List<float64> = List.New();
+    var i: int32 = 0;
+    while (i < r.Coefs.Len()) {
+        out.Push(r.Coefs.Get(i) as float64);
+        i += 1;
+    }
+    return out;
+}
+
+// Total moles of gas a reaction releases, for balloon or fizz animations.
+pub fn GasMoles(r: p.Reaction) -> float64 {
+    if (!r.Ok) { return 0.0; }
+    var m: float64 = 0.0;
+    var i: int32 = 0;
+    while (i < r.Products.Len()) {
+        let f: string = r.Products.Get(i);
+        if (f == "CO2" || f == "O2" || f == "H2" || f == "Cl2" || f == "SO2" || f == "NH3") {
+            m += r.Coefs.Get(r.Reactants.Len() + i) as float64;
+        }
+        i += 1;
+    }
+    return m;
+}

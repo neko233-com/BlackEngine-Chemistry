@@ -1,0 +1,85 @@
+import "../src/Lib.wang" as p;
+import "../src/Adapter.wang" as a;
+
+@Test
+fn PermanganateHalfReactionIsTextbook() {
+    let c: p.Chem = p.NewChem();
+    let h: p.Half = c.HalfReduction("MnO4");
+    Assert(h.Ok);
+    Assert(h.Electrons == 5);
+    Assert(h.Equation == "MnO4 + 8H + 5e = Mn2 + 4H2O");
+}
+
+@Test
+fn DichromateHalfReactionIsTextbook() {
+    let c: p.Chem = p.NewChem();
+    let h: p.Half = c.HalfReduction("Cr2O7");
+    Assert(h.Ok);
+    Assert(h.Electrons == 6);
+    Assert(h.Equation == "Cr2O7 + 14H + 6e = 2Cr3 + 7H2O");
+}
+
+@Test
+fn FerrousOxidationReleasesOneElectron() {
+    let c: p.Chem = p.NewChem();
+    let g: p.Half = c.HalfOxidation("Fe2");
+    Assert(g.Ok);
+    Assert(g.Electrons == 1);
+    Assert(g.Product == "Fe3");
+}
+
+@Test
+fn PermanganateOxidisesIronTwo() {
+    let c: p.Chem = p.NewChem();
+    let r: p.Reaction = c.Redox("MnO4", "Fe2");
+    Assert(r.Ok);
+    Assert(r.Equation == "MnO4 + 5Fe2 + 8H = Mn2 + 5Fe3 + 4H2O");
+}
+
+@Test
+fn DichromateOxidisesChloride() {
+    let c: p.Chem = p.NewChem();
+    let r: p.Reaction = c.Redox("Cr2O7", "Cl");
+    Assert(r.Ok);
+    Assert(r.Equation == "Cr2O7 + 6Cl + 14H = 2Cr3 + 3Cl2 + 7H2O");
+}
+
+@Test
+fn IonChargeIsNotCountedAsAtoms() {
+    let c: p.Chem = p.NewChem();
+    // Fe3 + e = Fe2 must keep rank 2 instead of reading Fe3 as three iron atoms
+    let rs: List<string> = List.New();
+    rs.Push("Fe3");
+    rs.Push("e");
+    let ps: List<string> = List.New();
+    ps.Push("Fe2");
+    let b: p.Balance = c.BalanceIon(rs, ps);
+    Assert(b.Ok);
+    Assert(b.Coefs.Get(0) == 1);
+    Assert(b.Coefs.Get(1) == 1);
+}
+
+@Test
+fn UnknownOxidantFailsCleanly() {
+    let c: p.Chem = p.NewChem();
+    let h: p.Half = c.HalfReduction("Xx9");
+    Assert(!h.Ok);
+    let r: p.Reaction = c.Redox("Xx9", "Fe2");
+    Assert(!r.Ok);
+}
+
+@Test
+fn AdapterMapsPhenomenonToEffectCode() {
+    Assert(a.PhenomenonCode("生成白色沉淀（AgCl）") == a.FX_PRECIPITATE);
+    Assert(a.PhenomenonCode("产生大量气泡（CO2）") == a.FX_GAS);
+    Assert(a.PhenomenonCode("紫红色褪去") == a.FX_FADE);
+    Assert(a.PhenomenonCode("溶液变绿") == a.FX_COLOR_SHIFT);
+}
+
+@Test
+fn AdapterReportsRedoxColourShift() {
+    let c: p.Chem = p.NewChem();
+    let r: p.Reaction = c.Redox("Cr2O7", "Fe2");
+    Assert(a.EventOf(r) == a.FX_COLOR_SHIFT);
+    Assert(a.PackCoefs(r).Len() == r.Coefs.Len());
+}

@@ -84,6 +84,34 @@ AgNO3 + NaCl = AgCl + NaNO3       -> 1 1 1 1
 | `CuSO4·5H2O` | Cu1 S1 O9 H10 |
 | `Ca(OH)2` | Ca1 O2 H2 |
 
+## Redox (acidic medium)
+
+`BalanceIon` adds a **charge-balance row** to the element matrix and accepts `e` as a species, so half
+reactions fall out of the same null-space solve instead of a lookup table:
+
+| Call | Result |
+| --- | --- |
+| `HalfReduction("MnO4")` | `MnO4 + 8H + 5e = Mn2 + 4H2O`, `Electrons = 5` |
+| `HalfReduction("Cr2O7")` | `Cr2O7 + 14H + 6e = 2Cr3 + 7H2O`, `Electrons = 6` |
+| `HalfOxidation("Fe2")` | `Fe2 = Fe3 + e`, `Electrons = 1` |
+| `Redox("MnO4", "Fe2")` | `MnO4 + 5Fe2 + 8H = Mn2 + 5Fe3 + 4H2O` |
+| `Redox("Cr2O7", "Cl")` | `Cr2O7 + 6Cl + 14H = 2Cr3 + 3Cl2 + 7H2O` |
+
+The trap: formulas carry the charge as a trailing digit (`Fe3` = Fe3+, `SO4` = SO4^2-), so counting
+atoms straight off the string reads three iron atoms. `AtomFormula` strips that last digit **only when
+it equals the tabulated charge** — `Fe3` -> `Fe`, while `MnO4` keeps its 4 because 4 != 1. Without
+that step the permanganate half reaction solves as `2MnO4 + 16H + 12e = Mn2 + 8H2O`, which does not
+balance manganese.
+
+## Engine connector (`src/Adapter.wang`)
+
+| Function | Use |
+| --- | --- |
+| `PhenomenonCode(text)` | phenomenon text -> `FX_*` effect code (precipitate / gas / fade / colour / heat / smell) |
+| `EventOf(reaction)` | one strongest effect per reaction: precipitate > gas > the rest |
+| `PackCoefs(reaction)` | coefficients as floats, e.g. to scale the bubble count |
+| `GasMoles(reaction)` | total moles of gas, for balloon or fizz animations |
+
 ## Known limits
 
 - 45 elements (Z 1–36 + Ag Sn I Ba Au Hg Pb). Everything else returns `Z = 0` / `Known = false`.

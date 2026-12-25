@@ -64,6 +64,18 @@ pub class Reaction {
     Note: string;
 }
 
+// One half reaction of an acidic-solution redox pair. Kept as a struct rather
+// than a string so a game can animate "5 electrons moved" without parsing.
+pub class Half {
+    Ok: bool;
+    Oxidant: string;
+    Product: string;
+    Electrons: int32;
+    Equation: string;
+    Phenomenon: string;
+    Note: string;
+}
+
 pub class Chem {
     Elems: List<Element>;
     Ions: List<Ion>;
@@ -704,6 +716,273 @@ pub class Chem {
         return new Balance { Ok: false, Coefs: List.New(), Note: "no small integer solution" };
     }
 
+    // Charge of a species in an ionic equation. The ion table is authoritative;
+    // anything not in it is treated as a neutral molecule, so H2O costs nothing
+    // and "e" is the electron.
+    fn ChargeOf(spec: string) -> int32 {
+        if (spec == "e") { return -1; }
+        var i: int32 = 0;
+        while (i < self.Ions.Len()) {
+            let ion: Ion = self.Ions.Get(i);
+            if (ion.Formula == spec) { return ion.Charge; }
+            i += 1;
+        }
+        return 0;
+    }
+
+    // Ion formulas carry their charge as a trailing unsigned digit (Fe3 = Fe3+,
+    // SO4 = SO4^2-). Counting atoms straight off "Fe3" reads three iron atoms,
+    // so pull the charge digit back off when it equals the tabulated charge.
+    // MnO4 keeps its 4: 4 != 1, and the 4 really is oxygen.
+    fn AtomFormula(spec: string) -> string {
+        if (spec == "e") { return ""; }
+        var i: int32 = 0;
+        while (i < self.Ions.Len()) {
+            let ion: Ion = self.Ions.Get(i);
+            if (ion.Formula == spec) {
+                let ac: int32 = ion.Charge;
+                var mag: int32 = ac;
+                if (mag < 0) { mag = -mag; }
+                if (mag > 0 && spec.Len() > 1) {
+                    let last: string = spec.Substr(spec.Len() - 1, 1);
+                    if (self.IsDigit(last) && self.DigitVal(last) == mag) {
+                        return spec.Substr(0, spec.Len() - 1);
+                    }
+                }
+                return spec;
+            }
+            i += 1;
+        }
+        return spec;
+    }
+
+    // Same null-space solve as Balance, plus a charge-balance row and electron
+    // support. Half reactions need the charge row: without it the electron
+    // count is free and every redox equation comes out underdetermined.
+    fn BalanceIonic(reactants: List<string>, products: List<string>) -> Balance {
+        let species: List<string> = List.New();
+        var i: int32 = 0;
+        while (i < reactants.Len()) { species.Push(reactants.Get(i)); i += 1; }
+        var j: int32 = 0;
+        while (j < products.Len()) { species.Push(products.Get(j)); j += 1; }
+        let n: int32 = species.Len();
+        let nReact: int32 = reactants.Len();
+        if (n < 2) { return new Balance { Ok: false, Coefs: List.New(), Note: "too few species" }; }
+        let elems: List<string> = self.CollectElements(species);
+        let rows: int32 = elems.Len() + 1;
+        let a: List<float64> = List.New();
+        var r: int32 = 0;
+        while (r < elems.Len()) {
+            var c: int32 = 0;
+            while (c < n) {
+                let af: string = self.AtomFormula(species.Get(c));
+                var v: float64 = 0.0;
+                if (af != "") {
+                    let counts: Map<string, int32> = self.Counts(af);
+                    if (counts.Has(elems.Get(r))) { v = counts.Get(elems.Get(r)) as float64; }
+                }
+                if (c >= nReact) { v = -v; }
+                a.Push(v);
+                c += 1;
+            }
+            r += 1;
+        }
+        // last row: total charge
+        var cq: int32 = 0;
+        while (cq < n) {
+            var v: float64 = self.ChargeOf(species.Get(cq)) as float64;
+            if (cq >= nReact) { v = -v; }
+            a.Push(v);
+            cq += 1;
+        }
+        if (rows < n - 1) {
+            return new Balance { Ok: false, Coefs: List.New(), Note: "underdetermined" };
+        }
+        let sol: List<float64> = self.NullSpace(rows, n, a);
+        if (sol.Len() != n) {
+            return new Balance { Ok: false, Coefs: List.New(), Note: "singular system" };
+        }
+        var mul: int32 = 1;
+        while (mul <= 400) {
+            var ok: bool = true;
+            let tmp: List<int32> = List.New();
+            var k: int32 = 0;
+            while (k < n) {
+                let v: float64 = sol.Get(k) * (mul as float64);
+                let rv: int32 = Math.Round(v) as int32;
+                if (Math.Abs(v - (rv as float64)) > 0.0001) { ok = false; }
+                tmp.Push(rv);
+                k += 1;
+            }
+            if (ok) {
+                var neg: bool = false;
+                var pos: bool = false;
+                var z: int32 = 0;
+                while (z < tmp.Len()) {
+                    if (tmp.Get(z) < 0) { neg = true; }
+                    if (tmp.Get(z) > 0) { pos = true; }
+                    z += 1;
+                }
+                if (neg && !pos) {
+                    var w: int32 = 0;
+                    while (w < tmp.Len()) { tmp.Set(w, -tmp.Get(w)); w += 1; }
+                    neg = false;
+                }
+                if (!neg && pos) {
+                    var g: int32 = tmp.Get(0);
+                    var t: int32 = 1;
+                    while (t < tmp.Len()) { g = self.Gcd(g, tmp.Get(t)); t += 1; }
+                    if (g < 0) { g = -g; }
+                    if (g > 1) {
+                        var u: int32 = 0;
+                        while (u < tmp.Len()) { tmp.Set(u, tmp.Get(u) / g); u += 1; }
+                    }
+                    return new Balance { Ok: true, Coefs: tmp, Note: "" };
+                }
+            }
+            mul += 1;
+        }
+        return new Balance { Ok: false, Coefs: List.New(), Note: "no small integer solution" };
+    }
+
+    // ---- redox (氧化还原), textbook scope --------------------------------
+    //
+    // Acidic medium only: that is what 中国高中 covers for MnO4-/Cr2O7^2-, and
+    // faking the basic-medium channels would teach the wrong product.
+
+    pub fn BalanceIon(reactants: List<string>, products: List<string>) -> Balance {
+        return self.BalanceIonic(reactants, products);
+    }
+
+    pub fn EquationIonic(reactants: List<string>, products: List<string>) -> string {
+        let b: Balance = self.BalanceIonic(reactants, products);
+        if (!b.Ok) { return ""; }
+        return self.Render(reactants, products, b.Coefs);
+    }
+
+    // 还原半反应：氧化剂 + H+ + e- -> 还原产物 (+ H2O)
+    pub fn HalfReduction(ox: string) -> Half {
+        var prod: string = "";
+        var phen: string = "";
+        if (ox == "MnO4") {
+            prod = "Mn2";
+            phen = "紫红色褪去，溶液几乎无色（Mn2+）";
+        } else if (ox == "Cr2O7") {
+            prod = "Cr3";
+            phen = "橙色变为绿色（Cr3+）";
+        } else if (ox == "ClO") {
+            prod = "Cl";
+            phen = "无颜色变化，需用淀粉碘化钾试纸检验氧化性";
+        } else if (ox == "Fe3") {
+            prod = "Fe2";
+            phen = "棕黄色变为浅绿色（Fe2+）";
+        } else if (ox == "H2O2") {
+            prod = "H2O";
+            phen = "无气泡，H2O2 被还原为水";
+        } else {
+            return new Half { Ok: false, Oxidant: ox, Product: "", Electrons: 0, Equation: "", Phenomenon: "", Note: "未收录该氧化剂的半反应" };
+        }
+        let rs: List<string> = List.New();
+        rs.Push(ox);
+        rs.Push("H");
+        rs.Push("e");
+        let ps: List<string> = List.New();
+        ps.Push(prod);
+        if (prod != "H2O") { ps.Push("H2O"); }
+        let b: Balance = self.BalanceIonic(rs, ps);
+        if (!b.Ok) {
+            return new Half { Ok: false, Oxidant: ox, Product: prod, Electrons: 0, Equation: "", Phenomenon: phen, Note: b.Note };
+        }
+        var ecount: int32 = 0;
+        var k: int32 = 0;
+        while (k < rs.Len()) {
+            if (rs.Get(k) == "e") { ecount = b.Coefs.Get(k); }
+            k += 1;
+        }
+        return new Half {
+            Ok: true, Oxidant: ox, Product: prod, Electrons: ecount,
+            Equation: self.Render(rs, ps, b.Coefs), Phenomenon: phen, Note: ""
+        };
+    }
+
+    // 氧化半反应：还原剂 - ne- -> 氧化产物
+    pub fn HalfOxidation(red: string) -> Half {
+        var prod: string = "";
+        var phen: string = "";
+        if (red == "Fe2") {
+            prod = "Fe3";
+            phen = "浅绿色变为棕黄色（Fe3+）";
+        } else if (red == "Cl") {
+            prod = "Cl2";
+            phen = "产生黄绿色刺激性气体（Cl2）";
+        } else if (red == "H2O2") {
+            prod = "O2";
+            phen = "产生大量无色气泡（O2）";
+        } else if (red == "SO2") {
+            prod = "SO4";
+            phen = "刺激性气味消失，生成硫酸根";
+        } else {
+            return new Half { Ok: false, Oxidant: red, Product: "", Electrons: 0, Equation: "", Phenomenon: "", Note: "未收录该还原剂的半反应" };
+        }
+        let rs: List<string> = List.New();
+        rs.Push(red);
+        let ps: List<string> = List.New();
+        ps.Push(prod);
+        ps.Push("e");
+        if (prod == "SO4") {
+            ps.Push("H2O");
+            rs.Push("H2O");
+        }
+        let b: Balance = self.BalanceIonic(rs, ps);
+        if (!b.Ok) {
+            return new Half { Ok: false, Oxidant: red, Product: prod, Electrons: 0, Equation: "", Phenomenon: phen, Note: b.Note };
+        }
+        var ecount: int32 = 0;
+        var k: int32 = 0;
+        while (k < ps.Len()) {
+            if (ps.Get(k) == "e") { ecount = b.Coefs.Get(rs.Len() + k); }
+            k += 1;
+        }
+        return new Half {
+            Ok: true, Oxidant: red, Product: prod, Electrons: ecount,
+            Equation: self.Render(rs, ps, b.Coefs), Phenomenon: phen, Note: ""
+        };
+    }
+
+    // 配平后的完整氧化还原方程式（酸性介质）。
+    pub fn Redox(oxidant: string, reductant: string) -> Reaction {
+        let h: Half = self.HalfReduction(oxidant);
+        let g: Half = self.HalfOxidation(reductant);
+        if (!h.Ok || !g.Ok) {
+            return new Reaction {
+                Ok: false, Reactants: List.New(), Products: List.New(), Coefs: List.New(),
+                Phenomena: List.New(), Equation: "", Note: "该组合未收录"
+            };
+        }
+        let rs: List<string> = List.New();
+        rs.Push(oxidant);
+        rs.Push(reductant);
+        rs.Push("H");
+        let ps: List<string> = List.New();
+        ps.Push(h.Product);
+        ps.Push(g.Product);
+        if (h.Product != "H2O" && g.Product != "H2O") { ps.Push("H2O"); }
+        let b: Balance = self.BalanceIonic(rs, ps);
+        if (!b.Ok) {
+            return new Reaction {
+                Ok: false, Reactants: rs, Products: ps, Coefs: List.New(),
+                Phenomena: List.New(), Equation: "", Note: b.Note
+            };
+        }
+        let phen: List<string> = List.New();
+        if (h.Phenomenon != "") { phen.Push(h.Phenomenon); }
+        if (g.Phenomenon != "") { phen.Push(g.Phenomenon); }
+        return new Reaction {
+            Ok: true, Reactants: rs, Products: ps, Coefs: b.Coefs,
+            Phenomena: phen, Equation: self.Render(rs, ps, b.Coefs), Note: ""
+        };
+    }
+
     fn Render(reactants: List<string>, products: List<string>, coefs: List<int32>) -> string {
         var out: string = "";
         var i: int32 = 0;
@@ -1212,6 +1491,14 @@ fn StripDigits(s0: string) -> string {
         self.AddIon("SO4", -2, "硫酸根");
         self.AddIon("CO3", -2, "碳酸根");
         self.AddIon("PO4", -3, "磷酸根");
+        // 氧化还原用到的离子（高中必修一/选择性必修一）
+        self.AddIon("MnO4", -1, "高锰酸根");
+        self.AddIon("Cr2O7", -2, "重铬酸根");
+        self.AddIon("CrO4", -2, "铬酸根");
+        self.AddIon("Mn2", 2, "锰离子");
+        self.AddIon("Cr3", 3, "铬离子");
+        self.AddIon("ClO", -1, "次氯酸根");
+        self.AddIon("S2O3", -2, "硫代硫酸根");
     }
 }
 
