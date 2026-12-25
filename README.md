@@ -137,4 +137,28 @@ wang test
 wang run tools/Probe.wang    # prints a readable dump of the API
 ```
 
+## Networking / determinism
+
+Teaching chemistry still has to agree between two phones, so `src/Net.wang`
+gives you a deterministic vessel and a lockstep log:
+
+- `Lab` -- a beaker as two parallel lists (`Species`, `Moles`) plus `Temp`,
+  `Stir` and `Step`. Species are **always kept sorted by formula**, so two peers
+  that received the same commands hold index-identical state. A species falling
+  to zero moles is erased, so add-then-remove leaves no trace.
+- `SnapshotSpecies(l)` / `SnapshotData(l)` / `l.RestoreFrom(sp, data)` -- no text
+  parsing: names travel as strings, numbers as `float64` in a fixed order
+  `[step, temp, stir, n, moles...]`. A malformed packet is rejected whole.
+- `StateHash(l)` -- FNV-1a over the quantised state, strings hashed through a
+  fixed alphabet table (Wang strings expose no byte accessor).
+- `Cmd` / `CmdQueue` -- `CMD_ADD`, `CMD_HEAT`, `CMD_STIR`, `CMD_RESET`;
+  `ApplyAt(l, step)` applies exactly the commands for that step.
+- `l.Resim(sp, data, cmds, from, to)` -- rollback and replay from step `from`;
+  commands `from + 1 .. to` are re-applied, the one at `from` is not (it is
+  already inside the snapshot).
+
+The determinism rule that matters here: **never iterate a `Map`**. Everything in
+the vessel is an ordered list, which is why the hash cannot drift by insertion
+order.
+
 MIT licensed.

@@ -129,4 +129,16 @@ wang test
 wang run tools/Probe.wang    # 打印一份可读的 API 输出
 ```
 
+## 网络同步 / 确定性
+
+教学化学也得两台手机结果一致，所以 `src/Net.wang` 提供确定性容器与锁步日志：
+
+- `Lab`：两个并行列表（`Species`、`Moles`）加 `Temp`、`Stir`、`Step` 组成烧杯。物种**始终按化学式排序**，收到同样命令的两个端索引完全一致；摩尔数归零的物种会被删掉，加了再减不留痕迹。
+- `SnapshotSpecies(l)` / `SnapshotData(l)` / `l.RestoreFrom(sp, data)`：不做文本解析，名字按字符串走，数值按 `float64` 固定顺序 `[step, temp, stir, n, moles...]`；格式不对整包拒绝。
+- `StateHash(l)`：量化状态的 FNV-1a，字符串走固定字母表哈希（Wang 字符串没有字节访问器）。
+- `Cmd` / `CmdQueue`：`CMD_ADD`、`CMD_HEAT`、`CMD_STIR`、`CMD_RESET`；`ApplyAt(l, step)` 只应用该步的命令。
+- `l.Resim(sp, data, cmds, from, to)`：从第 `from` 步回滚重演，重放 `from + 1 .. to`，`from` 那一步不重放（它已在快照里）。
+
+这里最关键的确定性规则：**永远不要遍历 `Map`**。烧杯里的一切都是有序列表，哈希因此不会因插入顺序漂移。
+
 MIT 协议。
