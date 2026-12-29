@@ -3,8 +3,8 @@ import "../src/Adapter.wang" as a;
 
 @Test
 fn PermanganateHalfReactionIsTextbook() {
-    let c: p.Chem = p.NewChem();
-    let h: p.Half = c.HalfReduction("MnO4");
+    const c: p.Chem = p.NewChem();
+    const h: p.Half = c.HalfReduction("MnO4");
     Assert(h.Ok);
     Assert(h.Electrons == 5);
     Assert(h.Equation == "MnO4 + 8H + 5e = Mn2 + 4H2O");
@@ -12,8 +12,8 @@ fn PermanganateHalfReactionIsTextbook() {
 
 @Test
 fn DichromateHalfReactionIsTextbook() {
-    let c: p.Chem = p.NewChem();
-    let h: p.Half = c.HalfReduction("Cr2O7");
+    const c: p.Chem = p.NewChem();
+    const h: p.Half = c.HalfReduction("Cr2O7");
     Assert(h.Ok);
     Assert(h.Electrons == 6);
     Assert(h.Equation == "Cr2O7 + 14H + 6e = 2Cr3 + 7H2O");
@@ -21,8 +21,8 @@ fn DichromateHalfReactionIsTextbook() {
 
 @Test
 fn FerrousOxidationReleasesOneElectron() {
-    let c: p.Chem = p.NewChem();
-    let g: p.Half = c.HalfOxidation("Fe2");
+    const c: p.Chem = p.NewChem();
+    const g: p.Half = c.HalfOxidation("Fe2");
     Assert(g.Ok);
     Assert(g.Electrons == 1);
     Assert(g.Product == "Fe3");
@@ -30,30 +30,30 @@ fn FerrousOxidationReleasesOneElectron() {
 
 @Test
 fn PermanganateOxidisesIronTwo() {
-    let c: p.Chem = p.NewChem();
-    let r: p.Reaction = c.Redox("MnO4", "Fe2");
+    const c: p.Chem = p.NewChem();
+    const r: p.Reaction = c.Redox("MnO4", "Fe2");
     Assert(r.Ok);
     Assert(r.Equation == "MnO4 + 5Fe2 + 8H = Mn2 + 5Fe3 + 4H2O");
 }
 
 @Test
 fn DichromateOxidisesChloride() {
-    let c: p.Chem = p.NewChem();
-    let r: p.Reaction = c.Redox("Cr2O7", "Cl");
+    const c: p.Chem = p.NewChem();
+    const r: p.Reaction = c.Redox("Cr2O7", "Cl");
     Assert(r.Ok);
     Assert(r.Equation == "Cr2O7 + 6Cl + 14H = 2Cr3 + 3Cl2 + 7H2O");
 }
 
 @Test
 fn IonChargeIsNotCountedAsAtoms() {
-    let c: p.Chem = p.NewChem();
+    const c: p.Chem = p.NewChem();
     // Fe3 + e = Fe2 must keep rank 2 instead of reading Fe3 as three iron atoms
-    let rs: List<string> = List.New();
+    const rs: List<string> = List.New();
     rs.Push("Fe3");
     rs.Push("e");
-    let ps: List<string> = List.New();
+    const ps: List<string> = List.New();
     ps.Push("Fe2");
-    let b: p.Balance = c.BalanceIon(rs, ps);
+    const b: p.Balance = c.BalanceIon(rs, ps);
     Assert(b.Ok);
     Assert(b.Coefs.Get(0) == 1);
     Assert(b.Coefs.Get(1) == 1);
@@ -61,10 +61,10 @@ fn IonChargeIsNotCountedAsAtoms() {
 
 @Test
 fn UnknownOxidantFailsCleanly() {
-    let c: p.Chem = p.NewChem();
-    let h: p.Half = c.HalfReduction("Xx9");
+    const c: p.Chem = p.NewChem();
+    const h: p.Half = c.HalfReduction("Xx9");
     Assert(!h.Ok);
-    let r: p.Reaction = c.Redox("Xx9", "Fe2");
+    const r: p.Reaction = c.Redox("Xx9", "Fe2");
     Assert(!r.Ok);
 }
 
@@ -78,8 +78,8 @@ fn AdapterMapsPhenomenonToEffectCode() {
 
 @Test
 fn AdapterReportsRedoxColourShift() {
-    let c: p.Chem = p.NewChem();
-    let r: p.Reaction = c.Redox("Cr2O7", "Fe2");
+    const c: p.Chem = p.NewChem();
+    const r: p.Reaction = c.Redox("Cr2O7", "Fe2");
     Assert(a.EventOf(r) == a.FX_COLOR_SHIFT);
     Assert(a.PackCoefs(r).Len() == r.Coefs.Len());
 }

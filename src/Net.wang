@@ -6,15 +6,15 @@
 // so two peers that received the same commands hold byte-identical state.
 import "./Lib.wang" as p;
 
-pub let SNAP_VERSION: int32 = 1;
+pub const SNAP_VERSION: int32 = 1;
 
-pub let CMD_ADD: int32 = 1;   // Species + Moles (moles < 0 removes)
-pub let CMD_HEAT: int32 = 2;   // Moles = delta degrees, clamped to LAB_MIN/MAX
-pub let CMD_STIR: int32 = 3;   // no payload: bumps the stir counter
-pub let CMD_RESET: int32 = 4;  // clears every species, restores start temperature
+pub const CMD_ADD: int32 = 1;   // Species + Moles (moles < 0 removes)
+pub const CMD_HEAT: int32 = 2;   // Moles = delta degrees, clamped to LAB_MIN/MAX
+pub const CMD_STIR: int32 = 3;   // no payload: bumps the stir counter
+pub const CMD_RESET: int32 = 4;  // clears every species, restores start temperature
 
-pub let LAB_MIN_TEMP: float64 = -20.0;
-pub let LAB_MAX_TEMP: float64 = 1200.0;
+pub const LAB_MIN_TEMP: float64 = -20.0;
+pub const LAB_MAX_TEMP: float64 = 1200.0;
 
 // A beaker. Ordered, no Map, no wall clock.
 pub class Lab {
@@ -34,7 +34,7 @@ pub class Lab {
     }
 
     pub fn MolesOf(sym: string) -> float64 {
-        let i: int32 = self.Find(sym);
+        const i: int32 = self.Find(sym);
         if (i < 0) { return 0.0; }
         return self.Moles.Get(i);
     }
@@ -43,10 +43,10 @@ pub class Lab {
     // formula so both peers agree on index order; a species dropping to zero is
     // erased, so an add/remove round trip leaves no trace.
     pub fn Add(sym: string, moles: float64) {
-        let cur: float64 = self.MolesOf(sym);
+        const cur: float64 = self.MolesOf(sym);
         var next: float64 = cur + moles;
         if (next < 0.0) { next = 0.0; }
-        let idx: int32 = self.Find(sym);
+        const idx: int32 = self.Find(sym);
         if (idx >= 0) {
             if (next <= 0.0) {
                 self.Species.RemoveAt(idx);
@@ -90,7 +90,7 @@ pub class Lab {
     // leaves the vessel untouched.
     pub fn RestoreFrom(sp: List<string>, data: List<float64>) -> bool {
         if (data.Len() < 4) { return false; }
-        let n: int32 = data.Get(3) as int32;
+        const n: int32 = data.Get(3) as int32;
         if (n != sp.Len()) { return false; }
         if (data.Len() != 4 + n) { return false; }
         self.Species.Clear();
@@ -129,7 +129,7 @@ pub class Lab {
         while (step <= to) {
             var i: int32 = 0;
             while (i < cmds.Len()) {
-                let cmd: Cmd = cmds.Get(i);
+                const cmd: Cmd = cmds.Get(i);
                 if (cmd.Step == step) { self.Apply(cmd); }
                 i += 1;
             }
@@ -164,7 +164,7 @@ pub fn NewLab() -> Lab {
 // means nothing can parse differently on another platform.
 
 pub fn SnapshotSpecies(l: Lab) -> List<string> {
-    let out: List<string> = List.New();
+    const out: List<string> = List.New();
     var i: int32 = 0;
     while (i < l.Species.Len()) {
         out.Push(l.Species.Get(i));
@@ -174,7 +174,7 @@ pub fn SnapshotSpecies(l: Lab) -> List<string> {
 }
 
 pub fn SnapshotData(l: Lab) -> List<float64> {
-    let out: List<float64> = List.New();
+    const out: List<float64> = List.New();
     out.Push(l.Step as float64);
     out.Push(l.Temp);
     out.Push(l.Stir as float64);
@@ -197,7 +197,7 @@ pub fn StateHash(l: Lab) -> string {
     h = Fnv64(h, l.Species.Len());
     var i: int32 = 0;
     while (i < l.Species.Len()) {
-        let sym: string = l.Species.Get(i);
+        const sym: string = l.Species.Get(i);
         h = Fnv64(h, sym.Len());
         h = Fnv64(h, StrHash(sym));
         h = Fnv64(h, Quant(l.Moles.Get(i)));
@@ -240,7 +240,7 @@ pub class CmdQueue {
     pub fn ApplyAt(l: Lab, step: int32) -> int32 {
         var n: int32 = 0;
         while (self.Cursor < self.Cmds.Len()) {
-            let cmd: Cmd = self.Cmds.Get(self.Cursor);
+            const cmd: Cmd = self.Cmds.Get(self.Cursor);
             if (cmd.Step > step) { break; }
             self.Cursor += 1;
             if (cmd.Step > step) { break; }
@@ -281,7 +281,7 @@ pub fn Quant(v: float64) -> int32 {
 // enough for species names (letters, digits, brackets, signs).
 pub fn StrHash(s: string) -> int32 {
     var h: int32 = -2128831035;
-    let chars: [string] = s.Split("");
+    const chars: [string] = s.Split("");
     var i: int32 = 0;
     while (i < chars.Len()) {
         h = h * 16777619 + CharCode(chars.Get(i));
@@ -291,7 +291,7 @@ pub fn StrHash(s: string) -> int32 {
 }
 
 pub fn CharCode(ch: string) -> int32 {
-    let idx: int32 = Alphabet().IndexOf(ch);
+    const idx: int32 = Alphabet().IndexOf(ch);
     return idx + 1;
 }
 
@@ -308,7 +308,7 @@ pub fn Fnv64(seed: int64, v: int32) -> int64 {
     var x: int64 = v as int64;
     var k: int32 = 0;
     while (k < 4) {
-        let byte: int64 = x - ((x / 256) * 256);
+        const byte: int64 = x - ((x / 256) * 256);
         h = h * 1099511628211 + byte;
         x = x / 256;
         k += 1;

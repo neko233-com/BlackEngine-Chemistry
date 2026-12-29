@@ -10,27 +10,27 @@
 // element table, and Wang does not allow a class to call a sibling class's
 // static method by class name.
 
-pub let CAT_NONMETAL: int32 = 1;
-pub let CAT_NOBLE: int32 = 2;
-pub let CAT_ALKALI: int32 = 3;
-pub let CAT_ALKALINE: int32 = 4;
-pub let CAT_METALLOID: int32 = 5;
-pub let CAT_HALOGEN: int32 = 6;
-pub let CAT_TRANSITION: int32 = 7;
-pub let CAT_POST: int32 = 8;
+pub const CAT_NONMETAL: int32 = 1;
+pub const CAT_NOBLE: int32 = 2;
+pub const CAT_ALKALI: int32 = 3;
+pub const CAT_ALKALINE: int32 = 4;
+pub const CAT_METALLOID: int32 = 5;
+pub const CAT_HALOGEN: int32 = 6;
+pub const CAT_TRANSITION: int32 = 7;
+pub const CAT_POST: int32 = 8;
 
-pub let SOL_SOLUBLE: int32 = 1;
-pub let SOL_SLIGHT: int32 = 2;
-pub let SOL_INSOLUBLE: int32 = 3;
+pub const SOL_SOLUBLE: int32 = 1;
+pub const SOL_SLIGHT: int32 = 2;
+pub const SOL_INSOLUBLE: int32 = 3;
 
-pub let KIND_UNKNOWN: int32 = 0;
-pub let KIND_METAL: int32 = 1;
-pub let KIND_NONMETAL: int32 = 2;
-pub let KIND_ACID: int32 = 3;
-pub let KIND_BASE: int32 = 4;
-pub let KIND_SALT: int32 = 5;
-pub let KIND_OXIDE: int32 = 6;
-pub let KIND_WATER: int32 = 7;
+pub const KIND_UNKNOWN: int32 = 0;
+pub const KIND_METAL: int32 = 1;
+pub const KIND_NONMETAL: int32 = 2;
+pub const KIND_ACID: int32 = 3;
+pub const KIND_BASE: int32 = 4;
+pub const KIND_SALT: int32 = 5;
+pub const KIND_OXIDE: int32 = 6;
+pub const KIND_WATER: int32 = 7;
 
 pub class Element {
     Z: int32;
@@ -98,7 +98,7 @@ pub class Chem {
     fn Find(sym: string) -> Element {
         var i: int32 = 0;
         while (i < self.Elems.Len()) {
-            let e: Element = self.Elems.Get(i);
+            const e: Element = self.Elems.Get(i);
             if (e.Symbol == sym) {
                 return new Element { Z: e.Z, Symbol: e.Symbol, NameCN: e.NameCN, Mass: e.Mass, Group: e.Group, Period: e.Period, Category: e.Category };
             }
@@ -110,7 +110,7 @@ pub class Chem {
     fn ByZ(z: int32) -> Element {
         var i: int32 = 0;
         while (i < self.Elems.Len()) {
-            let e: Element = self.Elems.Get(i);
+            const e: Element = self.Elems.Get(i);
             if (e.Z == z) {
                 return new Element { Z: e.Z, Symbol: e.Symbol, NameCN: e.NameCN, Mass: e.Mass, Group: e.Group, Period: e.Period, Category: e.Category };
             }
@@ -131,7 +131,7 @@ pub class Chem {
     fn IonCharge(f: string) -> int32 {
         var i: int32 = 0;
         while (i < self.Ions.Len()) {
-            let it: Ion = self.Ions.Get(i);
+            const it: Ion = self.Ions.Get(i);
             if (it.Formula == f) { return it.Charge; }
             i += 1;
         }
@@ -141,7 +141,7 @@ pub class Chem {
     fn IonName(f: string) -> string {
         var i: int32 = 0;
         while (i < self.Ions.Len()) {
-            let it: Ion = self.Ions.Get(i);
+            const it: Ion = self.Ions.Get(i);
             if (it.Formula == f) { return it.NameCN.Substr(0, it.NameCN.Len()); }
             i += 1;
         }
@@ -151,7 +151,7 @@ pub class Chem {
     // ===== character helpers ==============================================
 
     fn UpperIdx(c: string) -> int32 {
-        let up: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const up: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         var i: int32 = 0;
         while (i < 26) {
             if (up.Substr(i, 1) == c) { return i; }
@@ -161,7 +161,7 @@ pub class Chem {
     }
 
     fn LowerIdx(c: string) -> int32 {
-        let low: string = "abcdefghijklmnopqrstuvwxyz";
+        const low: string = "abcdefghijklmnopqrstuvwxyz";
         var i: int32 = 0;
         while (i < 26) {
             if (low.Substr(i, 1) == c) { return i; }
@@ -171,7 +171,7 @@ pub class Chem {
     }
 
     fn IsDigit(c: string) -> bool {
-        let d: string = "0123456789";
+        const d: string = "0123456789";
         var i: int32 = 0;
         while (i < 10) {
             if (d.Substr(i, 1) == c) { return true; }
@@ -181,7 +181,7 @@ pub class Chem {
     }
 
     fn DigitVal(c: string) -> int32 {
-        let d: string = "0123456789";
+        const d: string = "0123456789";
         var i: int32 = 0;
         while (i < 10) {
             if (d.Substr(i, 1) == c) { return i; }
@@ -197,7 +197,7 @@ pub class Chem {
         var v: int32 = 0;
         var i: int32 = at;
         while (i < f.Len()) {
-            let c: string = f.Substr(i, 1);
+            const c: string = f.Substr(i, 1);
             if (!self.IsDigit(c)) { break; }
             v = v * 10 + self.DigitVal(c);
             i += 1;
@@ -212,17 +212,17 @@ pub class Chem {
     }
 
     fn Merged(dst: Map<string, int32>, src: Map<string, int32>, mul: int32) -> Map<string, int32> {
-        let out: Map<string, int32> = Map.New();
-        let dk: [string] = dst.Keys();
+        const out: Map<string, int32> = Map.New();
+        const dk: [string] = dst.Keys();
         var i: int32 = 0;
         while (i < dk.Len()) {
             out.Set(dk.Get(i), dst.Get(dk.Get(i)));
             i += 1;
         }
-        let sk: [string] = src.Keys();
+        const sk: [string] = src.Keys();
         var j: int32 = 0;
         while (j < sk.Len()) {
-            let k: string = sk.Get(j);
+            const k: string = sk.Get(j);
             var prev: int32 = 0;
             if (out.Has(k)) { prev = out.Get(k); }
             out.Set(k, prev + src.Get(k) * mul);
@@ -235,7 +235,7 @@ pub class Chem {
         var depth: int32 = 0;
         var i: int32 = open;
         while (i < f.Len()) {
-            let c: string = f.Substr(i, 1);
+            const c: string = f.Substr(i, 1);
             if (c == "(") { depth += 1; }
             if (c == ")") {
                 depth -= 1;
@@ -255,17 +255,17 @@ pub class Chem {
         var out: Map<string, int32> = Map.New();
         var i: int32 = 0;
         while (i < f.Len()) {
-            let c: string = f.Substr(i, 1);
+            const c: string = f.Substr(i, 1);
             if (c == "·" || c == "*" || c == " ") {
-                let mul: int32 = self.ReadNumber(f, i + 1);
+                const mul: int32 = self.ReadNumber(f, i + 1);
                 if (mul > 0) {
-                    let j: int32 = self.SkipNumber(f, i + 1);
+                    const j: int32 = self.SkipNumber(f, i + 1);
                     out = self.Merged(out, self.CountsBlock(f, j, f.Len()), mul);
                     return out;
                 }
                 i += 1;
             } else if (c == "(") {
-                let close: int32 = self.MatchingParen(f, i);
+                const close: int32 = self.MatchingParen(f, i);
                 if (close < 0) {
                     i += 1;
                 } else {
@@ -297,13 +297,13 @@ pub class Chem {
     }
 
     fn MolarMass(f: string) -> float64 {
-        let c: Map<string, int32> = self.Counts(f);
-        let keys: [string] = c.Keys();
+        const c: Map<string, int32> = self.Counts(f);
+        const keys: [string] = c.Keys();
         var total: float64 = 0.0;
         var i: int32 = 0;
         while (i < keys.Len()) {
-            let k: string = keys.Get(i);
-            let e: Element = self.Find(k);
+            const k: string = keys.Get(i);
+            const e: Element = self.Find(k);
             if (e.Z != 0) { total += e.Mass * (c.Get(k) as float64); }
             i += 1;
         }
@@ -317,7 +317,7 @@ pub class Chem {
     fn IsAcid(f: string) -> bool {
         if (f == "H2O" || f == "H2O2") { return false; }
         if (!f.StartsWith("H")) { return false; }
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         return c.Has("H") && c.Len() >= 2;
     }
 
@@ -329,32 +329,32 @@ pub class Chem {
     fn IsCarbonate(f: string) -> bool { return f.EndsWith("CO3"); }
 
     fn IsSingleElement(f: string) -> bool {
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         return c.Len() == 1;
     }
 
     fn SingleElement(f: string) -> string {
-        let c: Map<string, int32> = self.Counts(f);
-        let keys: [string] = c.Keys();
+        const c: Map<string, int32> = self.Counts(f);
+        const keys: [string] = c.Keys();
         if (keys.Len() == 1) { return keys.Get(0); }
         return "";
     }
 
     fn IsMetalElement(sym: string) -> bool {
-        let e: Element = self.Find(sym);
+        const e: Element = self.Find(sym);
         if (e.Z == 0) { return false; }
         return e.Category == CAT_ALKALI || e.Category == CAT_ALKALINE || e.Category == CAT_TRANSITION || e.Category == CAT_POST;
     }
 
     fn IsMetal(f: string) -> bool {
         if (!self.IsSingleElement(f)) { return false; }
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         if (c.Get(self.SingleElement(f)) != 1) { return false; }
         return self.IsMetalElement(self.SingleElement(f));
     }
 
     fn IsOxide(f: string) -> bool {
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         if (!c.Has("O")) { return false; }
         return c.Len() == 2;
     }
@@ -366,7 +366,7 @@ pub class Chem {
         if (self.IsBase(f)) { return KIND_BASE; }
         if (self.IsCarbonate(f)) { return KIND_SALT; }
         if (self.IsOxide(f)) { return KIND_OXIDE; }
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         if (c.Len() == 1) { return KIND_NONMETAL; }
         return KIND_SALT;
     }
@@ -376,9 +376,9 @@ pub class Chem {
         if (f.StartsWith("NH4")) { return "NH4"; }
         var i: int32 = 1;
         while (i < f.Len()) {
-            let c: string = f.Substr(i, 1);
+            const c: string = f.Substr(i, 1);
             if (self.UpperIdx(c) >= 0 || c == "(") {
-                let head: string = f.Substr(0, i);
+                const head: string = f.Substr(0, i);
                 if (self.IonCharge(head) > 0) { return head; }
                 return "";
             }
@@ -392,9 +392,9 @@ pub class Chem {
         var i: int32 = 1;
         if (f.StartsWith("NH4")) { i = 3; }
         while (i < f.Len()) {
-            let c: string = f.Substr(i, 1);
+            const c: string = f.Substr(i, 1);
             if (c == "(") {
-                let close: int32 = self.MatchingParen(f, i);
+                const close: int32 = self.MatchingParen(f, i);
                 if (close < 0) { return ""; }
                 return f.Substr(i + 1, close - i - 1);
             }
@@ -413,7 +413,7 @@ pub class Chem {
         if (a < 0) { a = -a; }
         if (b < 0) { b = -b; }
         while (b != 0) {
-            let t: int32 = a % b;
+            const t: int32 = a % b;
             a = b;
             b = t;
         }
@@ -421,7 +421,7 @@ pub class Chem {
     }
 
     fn IsPolyatomic(f: string) -> bool {
-        let c: Map<string, int32> = self.Counts(f);
+        const c: Map<string, int32> = self.Counts(f);
         return c.Len() > 1;
     }
 
@@ -431,10 +431,10 @@ pub class Chem {
         var ap: int32 = self.IonCharge(an);
         if (cp <= 0) { cp = 1; }
         if (ap >= 0) { ap = -1; }
-        let anq: int32 = -ap;
-        let g: int32 = self.Gcd(cp, anq);
-        let nCat: int32 = anq / g;
-        let nAn: int32 = cp / g;
+        const anq: int32 = -ap;
+        const g: int32 = self.Gcd(cp, anq);
+        const nCat: int32 = anq / g;
+        const nAn: int32 = cp / g;
         var out: string = self.CatDisplay(cat);
         if (nCat > 1) { out = out + ToString(nCat); }
         if (nAn > 1 && self.IsPolyatomic(an)) {
@@ -449,7 +449,7 @@ pub class Chem {
     // ===== solubility =====================================================
 
     fn AnionKey(f: string) -> string {
-        let an: string = self.AnionOf(f);
+        const an: string = self.AnionOf(f);
         if (an == "NO3") { return "NO3"; }
         if (an == "HCO3") { return "HCO3"; }
         if (an == "CO3") { return "CO3"; }
@@ -464,15 +464,15 @@ pub class Chem {
     }
 
     fn CationKey(f: string) -> string {
-        let cat: string = self.CationOf(f);
+        const cat: string = self.CationOf(f);
         if (cat == "NH4") { return "NH4"; }
         if (cat == "Fe2" || cat == "Fe3") { return "Fe"; }
         return cat;
     }
 
     fn Solubility(compound: string) -> int32 {
-        let cat: string = self.CationKey(compound);
-        let an: string = self.AnionKey(compound);
+        const cat: string = self.CationKey(compound);
+        const an: string = self.AnionKey(compound);
         if (cat == "" || an == "") { return SOL_SOLUBLE; }
         if (an == "NO3" || an == "HCO3") { return SOL_SOLUBLE; }
         if (an == "Cl" || an == "Br") {
@@ -503,7 +503,7 @@ pub class Chem {
     }
 
     fn SolubilityWord(compound: string) -> string {
-        let s: int32 = self.Solubility(compound);
+        const s: int32 = self.Solubility(compound);
         if (s == SOL_SOLUBLE) { return "溶"; }
         if (s == SOL_SLIGHT) { return "微"; }
         return "不";
@@ -523,10 +523,10 @@ pub class Chem {
 // ===== balancing ======================================================
 
     fn CollectElements(species: List<string>) -> List<string> {
-        let out: List<string> = List.New();
+        const out: List<string> = List.New();
         var i: int32 = 0;
         while (i < species.Len()) {
-            let keys: [string] = self.Counts(species.Get(i)).Keys();
+            const keys: [string] = self.Counts(species.Get(i)).Keys();
             var j: int32 = 0;
             while (j < keys.Len()) {
                 if (!out.Contains(keys.Get(j))) { out.Push(keys.Get(j)); }
@@ -541,13 +541,13 @@ pub class Chem {
     // to 1. RREF over the full rectangle (not a square), because a salt-metathesis
     // pair like AgNO3 + NaCl -> AgCl + NaNO3 has more element rows than unknowns.
     fn NullSpace(rows: int32, n: int32, a: List<float64>) -> List<float64> {
-        let work: List<float64> = List.New();
+        const work: List<float64> = List.New();
         var i: int32 = 0;
         while (i < rows * n) {
             work.Push(a.Get(i));
             i += 1;
         }
-        let pivots: List<int32> = List.New();
+        const pivots: List<int32> = List.New();
         var row: int32 = 0;
         var col: int32 = 0;
         while (col < n) {
@@ -555,7 +555,7 @@ pub class Chem {
             var best: float64 = 0.000000001;
             var r: int32 = row;
             while (r < rows) {
-                let v: float64 = Math.Abs(work.Get(r * n + col));
+                const v: float64 = Math.Abs(work.Get(r * n + col));
                 if (v > best) {
                     best = v;
                     piv = r;
@@ -566,13 +566,13 @@ pub class Chem {
                 if (piv != row) {
                     var c: int32 = 0;
                     while (c < n) {
-                        let t: float64 = work.Get(row * n + c);
+                        const t: float64 = work.Get(row * n + c);
                         work.Set(row * n + c, work.Get(piv * n + c));
                         work.Set(piv * n + c, t);
                         c += 1;
                     }
                 }
-                let pv: float64 = work.Get(row * n + col);
+                const pv: float64 = work.Get(row * n + col);
                 var c2: int32 = 0;
                 while (c2 < n) {
                     work.Set(row * n + c2, work.Get(row * n + c2) / pv);
@@ -581,7 +581,7 @@ pub class Chem {
                 var r2: int32 = 0;
                 while (r2 < rows) {
                     if (r2 != row) {
-                        let f: float64 = work.Get(r2 * n + col);
+                        const f: float64 = work.Get(r2 * n + col);
                         if (Math.Abs(f) > 0.000000001) {
                             var c3: int32 = 0;
                             while (c3 < n) {
@@ -603,7 +603,7 @@ pub class Chem {
             if (pivots.Get(q) == n - 1) { return List.New(); }
             q += 1;
         }
-        let x: List<float64> = List.New();
+        const x: List<float64> = List.New();
         var k: int32 = 0;
         while (k < n) {
             x.Push(0.0);
@@ -612,7 +612,7 @@ pub class Chem {
         x.Set(n - 1, 1.0);
         var pr: int32 = 0;
         while (pr < pivots.Len()) {
-            let pc: int32 = pivots.Get(pr);
+            const pc: int32 = pivots.Get(pr);
             var sum: float64 = 0.0;
             var j: int32 = 0;
             while (j < n) {
@@ -626,7 +626,7 @@ pub class Chem {
     }
 
     fn Balance(nReact: int32, reactants: List<string>, products: List<string>) -> Balance {
-        let species: List<string> = List.New();
+        const species: List<string> = List.New();
         var i: int32 = 0;
         while (i < reactants.Len()) {
             species.Push(reactants.Get(i));
@@ -637,17 +637,17 @@ pub class Chem {
             species.Push(products.Get(j));
             j += 1;
         }
-        let n: int32 = species.Len();
+        const n: int32 = species.Len();
         if (n < 2) { return new Balance { Ok: false, Coefs: List.New(), Note: "too few species" }; }
-        let elems: List<string> = self.CollectElements(species);
-        let rows: int32 = elems.Len();
-        let a: List<float64> = List.New();
-        let b: List<float64> = List.New();
+        const elems: List<string> = self.CollectElements(species);
+        const rows: int32 = elems.Len();
+        const a: List<float64> = List.New();
+        const b: List<float64> = List.New();
         var r: int32 = 0;
         while (r < rows) {
             var c: int32 = 0;
             while (c < n) {
-                let counts: Map<string, int32> = self.Counts(species.Get(c));
+                const counts: Map<string, int32> = self.Counts(species.Get(c));
                 var v: float64 = 0.0;
                 if (counts.Has(elems.Get(r))) { v = counts.Get(elems.Get(r)) as float64; }
                 if (c >= nReact) { v = -v; }
@@ -660,18 +660,18 @@ pub class Chem {
         if (rows < n - 1) {
             return new Balance { Ok: false, Coefs: List.New(), Note: "underdetermined" };
         }
-        let sol: List<float64> = self.NullSpace(rows, n, a);
+        const sol: List<float64> = self.NullSpace(rows, n, a);
         if (sol.Len() != n) {
             return new Balance { Ok: false, Coefs: List.New(), Note: "singular system" };
         }
         var mul: int32 = 1;
         while (mul <= 400) {
             var ok: bool = true;
-            let tmp: List<int32> = List.New();
+            const tmp: List<int32> = List.New();
             var k: int32 = 0;
             while (k < n) {
-                let v: float64 = sol.Get(k) * (mul as float64);
-                let rv: int32 = Math.Round(v) as int32;
+                const v: float64 = sol.Get(k) * (mul as float64);
+                const rv: int32 = Math.Round(v) as int32;
                 if (Math.Abs(v - (rv as float64)) > 0.0001) { ok = false; }
                 tmp.Push(rv);
                 k += 1;
@@ -723,7 +723,7 @@ pub class Chem {
         if (spec == "e") { return -1; }
         var i: int32 = 0;
         while (i < self.Ions.Len()) {
-            let ion: Ion = self.Ions.Get(i);
+            const ion: Ion = self.Ions.Get(i);
             if (ion.Formula == spec) { return ion.Charge; }
             i += 1;
         }
@@ -738,13 +738,13 @@ pub class Chem {
         if (spec == "e") { return ""; }
         var i: int32 = 0;
         while (i < self.Ions.Len()) {
-            let ion: Ion = self.Ions.Get(i);
+            const ion: Ion = self.Ions.Get(i);
             if (ion.Formula == spec) {
-                let ac: int32 = ion.Charge;
+                const ac: int32 = ion.Charge;
                 var mag: int32 = ac;
                 if (mag < 0) { mag = -mag; }
                 if (mag > 0 && spec.Len() > 1) {
-                    let last: string = spec.Substr(spec.Len() - 1, 1);
+                    const last: string = spec.Substr(spec.Len() - 1, 1);
                     if (self.IsDigit(last) && self.DigitVal(last) == mag) {
                         return spec.Substr(0, spec.Len() - 1);
                     }
@@ -760,25 +760,25 @@ pub class Chem {
     // support. Half reactions need the charge row: without it the electron
     // count is free and every redox equation comes out underdetermined.
     fn BalanceIonic(reactants: List<string>, products: List<string>) -> Balance {
-        let species: List<string> = List.New();
+        const species: List<string> = List.New();
         var i: int32 = 0;
         while (i < reactants.Len()) { species.Push(reactants.Get(i)); i += 1; }
         var j: int32 = 0;
         while (j < products.Len()) { species.Push(products.Get(j)); j += 1; }
-        let n: int32 = species.Len();
-        let nReact: int32 = reactants.Len();
+        const n: int32 = species.Len();
+        const nReact: int32 = reactants.Len();
         if (n < 2) { return new Balance { Ok: false, Coefs: List.New(), Note: "too few species" }; }
-        let elems: List<string> = self.CollectElements(species);
-        let rows: int32 = elems.Len() + 1;
-        let a: List<float64> = List.New();
+        const elems: List<string> = self.CollectElements(species);
+        const rows: int32 = elems.Len() + 1;
+        const a: List<float64> = List.New();
         var r: int32 = 0;
         while (r < elems.Len()) {
             var c: int32 = 0;
             while (c < n) {
-                let af: string = self.AtomFormula(species.Get(c));
+                const af: string = self.AtomFormula(species.Get(c));
                 var v: float64 = 0.0;
                 if (af != "") {
-                    let counts: Map<string, int32> = self.Counts(af);
+                    const counts: Map<string, int32> = self.Counts(af);
                     if (counts.Has(elems.Get(r))) { v = counts.Get(elems.Get(r)) as float64; }
                 }
                 if (c >= nReact) { v = -v; }
@@ -798,18 +798,18 @@ pub class Chem {
         if (rows < n - 1) {
             return new Balance { Ok: false, Coefs: List.New(), Note: "underdetermined" };
         }
-        let sol: List<float64> = self.NullSpace(rows, n, a);
+        const sol: List<float64> = self.NullSpace(rows, n, a);
         if (sol.Len() != n) {
             return new Balance { Ok: false, Coefs: List.New(), Note: "singular system" };
         }
         var mul: int32 = 1;
         while (mul <= 400) {
             var ok: bool = true;
-            let tmp: List<int32> = List.New();
+            const tmp: List<int32> = List.New();
             var k: int32 = 0;
             while (k < n) {
-                let v: float64 = sol.Get(k) * (mul as float64);
-                let rv: int32 = Math.Round(v) as int32;
+                const v: float64 = sol.Get(k) * (mul as float64);
+                const rv: int32 = Math.Round(v) as int32;
                 if (Math.Abs(v - (rv as float64)) > 0.0001) { ok = false; }
                 tmp.Push(rv);
                 k += 1;
@@ -855,7 +855,7 @@ pub class Chem {
     }
 
     pub fn EquationIonic(reactants: List<string>, products: List<string>) -> string {
-        let b: Balance = self.BalanceIonic(reactants, products);
+        const b: Balance = self.BalanceIonic(reactants, products);
         if (!b.Ok) { return ""; }
         return self.Render(reactants, products, b.Coefs);
     }
@@ -882,14 +882,14 @@ pub class Chem {
         } else {
             return new Half { Ok: false, Oxidant: ox, Product: "", Electrons: 0, Equation: "", Phenomenon: "", Note: "未收录该氧化剂的半反应" };
         }
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(ox);
         rs.Push("H");
         rs.Push("e");
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(prod);
         if (prod != "H2O") { ps.Push("H2O"); }
-        let b: Balance = self.BalanceIonic(rs, ps);
+        const b: Balance = self.BalanceIonic(rs, ps);
         if (!b.Ok) {
             return new Half { Ok: false, Oxidant: ox, Product: prod, Electrons: 0, Equation: "", Phenomenon: phen, Note: b.Note };
         }
@@ -924,16 +924,16 @@ pub class Chem {
         } else {
             return new Half { Ok: false, Oxidant: red, Product: "", Electrons: 0, Equation: "", Phenomenon: "", Note: "未收录该还原剂的半反应" };
         }
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(red);
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(prod);
         ps.Push("e");
         if (prod == "SO4") {
             ps.Push("H2O");
             rs.Push("H2O");
         }
-        let b: Balance = self.BalanceIonic(rs, ps);
+        const b: Balance = self.BalanceIonic(rs, ps);
         if (!b.Ok) {
             return new Half { Ok: false, Oxidant: red, Product: prod, Electrons: 0, Equation: "", Phenomenon: phen, Note: b.Note };
         }
@@ -951,30 +951,30 @@ pub class Chem {
 
     // 配平后的完整氧化还原方程式（酸性介质）。
     pub fn Redox(oxidant: string, reductant: string) -> Reaction {
-        let h: Half = self.HalfReduction(oxidant);
-        let g: Half = self.HalfOxidation(reductant);
+        const h: Half = self.HalfReduction(oxidant);
+        const g: Half = self.HalfOxidation(reductant);
         if (!h.Ok || !g.Ok) {
             return new Reaction {
                 Ok: false, Reactants: List.New(), Products: List.New(), Coefs: List.New(),
                 Phenomena: List.New(), Equation: "", Note: "该组合未收录"
             };
         }
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(oxidant);
         rs.Push(reductant);
         rs.Push("H");
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(h.Product);
         ps.Push(g.Product);
         if (h.Product != "H2O" && g.Product != "H2O") { ps.Push("H2O"); }
-        let b: Balance = self.BalanceIonic(rs, ps);
+        const b: Balance = self.BalanceIonic(rs, ps);
         if (!b.Ok) {
             return new Reaction {
                 Ok: false, Reactants: rs, Products: ps, Coefs: List.New(),
                 Phenomena: List.New(), Equation: "", Note: b.Note
             };
         }
-        let phen: List<string> = List.New();
+        const phen: List<string> = List.New();
         if (h.Phenomenon != "") { phen.Push(h.Phenomenon); }
         if (g.Phenomenon != "") { phen.Push(g.Phenomenon); }
         return new Reaction {
@@ -1014,7 +1014,7 @@ fn StripDigits(s0: string) -> string {
 
     fn FeCation(rest: string) -> string {
         if (rest.StartsWith("O")) {
-            let d: int32 = self.ReadNumber(rest, 1);
+            const d: int32 = self.ReadNumber(rest, 1);
             if (d == 3) { return "Fe3"; }
             return "Fe2";
         }
@@ -1055,8 +1055,8 @@ fn StripDigits(s0: string) -> string {
 
     // Rank along 金属活动性顺序; smaller = more active. 0 = not a listed metal.
     fn ActivityRank(sym: string) -> int32 {
-        let order: string = "K Ca Na Mg Al Zn Fe Sn Pb H Cu Hg Ag Au";
-        let parts: [string] = order.Split(" ");
+        const order: string = "K Ca Na Mg Al Zn Fe Sn Pb H Cu Hg Ag Au";
+        const parts: [string] = order.Split(" ");
         var i: int32 = 0;
         while (i < parts.Len()) {
             if (parts.Get(i) == sym) { return i + 1; }
@@ -1073,7 +1073,7 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn AcidSalt(acid: string, cat: string) -> string {
-        let an: string = self.AnionOf(acid);
+        const an: string = self.AnionOf(acid);
         if (an == "") { return ""; }
         return self.SaltOf(cat, an);
     }
@@ -1083,11 +1083,11 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn React(a: string, b: string) -> Reaction {
-        let ka: int32 = self.KindOf(a);
-        let kb: int32 = self.KindOf(b);
-        let empty: List<string> = List.New();
-        let noCoef: List<int32> = List.New();
-        let noPhen: List<string> = List.New();
+        const ka: int32 = self.KindOf(a);
+        const kb: int32 = self.KindOf(b);
+        const empty: List<string> = List.New();
+        const noCoef: List<int32> = List.New();
+        const noPhen: List<string> = List.New();
         // acid + base
         if (ka == KIND_ACID && kb == KIND_BASE) { return self.ReactAcidBase(a, b); }
         if (ka == KIND_BASE && kb == KIND_ACID) { return self.ReactAcidBase(b, a); }
@@ -1121,20 +1121,20 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn Build2(a: string, b: string, p1: string, p2: string, phen: string) -> Reaction {
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(a);
         rs.Push(b);
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(p1);
         if (p2 != "") { ps.Push(p2); }
         return self.Finish(rs, ps, phen);
     }
 
     fn Build3(a: string, b: string, p1: string, p2: string, p3: string, phen: string) -> Reaction {
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(a);
         rs.Push(b);
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(p1);
         ps.Push(p2);
         ps.Push(p3);
@@ -1142,10 +1142,10 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn CopyStrs(src: List<string>) -> List<string> {
-        let out: List<string> = List.New();
+        const out: List<string> = List.New();
         var i: int32 = 0;
         while (i < src.Len()) {
-            let v: string = src.Get(i);
+            const v: string = src.Get(i);
             out.Push(v.Substr(0, v.Len()));
             i += 1;
         }
@@ -1153,7 +1153,7 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn CopyCoefs(src: List<int32>) -> List<int32> {
-        let out: List<int32> = List.New();
+        const out: List<int32> = List.New();
         var i: int32 = 0;
         while (i < src.Len()) {
             out.Push(src.Get(i));
@@ -1163,10 +1163,10 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn Finish(rs0: List<string>, ps0: List<string>, phen: string) -> Reaction {
-        let rs: List<string> = self.CopyStrs(rs0);
-        let ps: List<string> = self.CopyStrs(ps0);
-        let bal: Balance = self.Balance(rs.Len(), rs, ps);
-        let phenomena: List<string> = List.New();
+        const rs: List<string> = self.CopyStrs(rs0);
+        const ps: List<string> = self.CopyStrs(ps0);
+        const bal: Balance = self.Balance(rs.Len(), rs, ps);
+        const phenomena: List<string> = List.New();
         if (phen != "") { phenomena.Push(phen); }
         if (!bal.Ok) {
             return new Reaction {
@@ -1181,28 +1181,28 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn ReactAcidBase(acid: string, base: string) -> Reaction {
-        let cat: string = self.BaseCat(base);
-        let salt: string = self.AcidSalt(acid, cat);
+        const cat: string = self.BaseCat(base);
+        const salt: string = self.AcidSalt(acid, cat);
         if (salt == "") { return self.NoRule(acid, base); }
         return self.Build2(acid, base, salt, "H2O", "放热，温度升高");
     }
 
     fn ReactAcidMetal(acid: string, metal: string) -> Reaction {
-        let sym: string = self.SingleElement(metal);
-        let rank: int32 = self.ActivityRank(sym);
-        let hRank: int32 = self.ActivityRank("H");
+        const sym: string = self.SingleElement(metal);
+        const rank: int32 = self.ActivityRank(sym);
+        const hRank: int32 = self.ActivityRank("H");
         if (rank == 0 || rank > hRank) {
-            let rs: List<string> = List.New();
+            const rs: List<string> = List.New();
             rs.Push(acid);
             rs.Push(metal);
-            let ps: List<string> = List.New();
-            let ph: List<string> = List.New();
+            const ps: List<string> = List.New();
+            const ph: List<string> = List.New();
             return new Reaction {
                 Ok: false, Reactants: rs, Products: ps, Coefs: List.New(),
                 Phenomena: ph, Equation: "", Note: sym + " 排在氢之后，不能置换出氢气"
             };
         }
-        let salt: string = self.AcidSalt(acid, self.CatFromMetal(sym));
+        const salt: string = self.AcidSalt(acid, self.CatFromMetal(sym));
         if (salt == "") { return self.NoRule(acid, metal); }
         return self.Build2(acid, metal, salt, "H2", "产生气泡（H2），金属溶解，放热");
     }
@@ -1214,14 +1214,14 @@ fn StripDigits(s0: string) -> string {
             acid = b;
             salt = a;
         }
-        let cat: string = self.CationOf(salt);
-        let out: string = self.AcidSalt(acid, cat);
+        const cat: string = self.CationOf(salt);
+        const out: string = self.AcidSalt(acid, cat);
         if (out == "") { return self.NoRule(a, b); }
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(a);
         rs.Push(b);
         if (self.IsAcid(a)) { rs.Set(0, acid); rs.Set(1, salt); }
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         ps.Push(out);
         ps.Push("H2O");
         ps.Push("CO2");
@@ -1229,8 +1229,8 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn ReactAcidOxide(acid: string, oxide: string) -> Reaction {
-        let c: Map<string, int32> = self.Counts(oxide);
-        let keys: [string] = c.Keys();
+        const c: Map<string, int32> = self.Counts(oxide);
+        const keys: [string] = c.Keys();
         var metal: string = "";
         var i: int32 = 0;
         while (i < keys.Len()) {
@@ -1241,10 +1241,10 @@ fn StripDigits(s0: string) -> string {
         // charge from the oxide stoichiometry: Fe2O3 -> Fe3, CuO -> Cu2
         var cat: string = metal;
         if (metal == "Fe") {
-            let oc: int32 = c.Get("O");
+            const oc: int32 = c.Get("O");
             if (oc == 3) { cat = "Fe3"; } else { cat = "Fe2"; }
         }
-        let salt: string = self.AcidSalt(acid, cat);
+        const salt: string = self.AcidSalt(acid, cat);
         if (salt == "") { return self.NoRule(acid, oxide); }
         var phen: string = "固体溶解，放热";
         if (metal == "Cu") { phen = "黑色固体溶解，溶液变蓝"; }
@@ -1254,9 +1254,9 @@ fn StripDigits(s0: string) -> string {
 
     fn ReactBaseOxide(base: string, oxide: string) -> Reaction {
         // CO2 / SO2 + 碱 -> 盐 + 水
-        let c: Map<string, int32> = self.Counts(oxide);
+        const c: Map<string, int32> = self.Counts(oxide);
         if (!c.Has("O")) { return self.NoRule(base, oxide); }
-        let cat: string = self.BaseCat(base);
+        const cat: string = self.BaseCat(base);
         var an: string = "";
         if (oxide == "CO2") { an = "CO3"; }
         if (oxide == "SO2") { an = "SO3"; }
@@ -1269,45 +1269,45 @@ fn StripDigits(s0: string) -> string {
             salt = self.SaltOf(cat, an);
         }
         var phen: string = "无明显现象，溶液碱性减弱";
-        let sol: int32 = self.Solubility(salt);
+        const sol: int32 = self.Solubility(salt);
         if (sol == SOL_INSOLUBLE) { phen = "生成" + self.PrecipitateColor(salt) + "沉淀"; }
         return self.Build2(base, oxide, salt, "H2O", phen);
     }
 
     fn ReactMetalSalt(metal: string, salt: string) -> Reaction {
-        let sym: string = self.SingleElement(metal);
-        let cat: string = self.CationOf(salt);
-        let an: string = self.AnionOf(salt);
+        const sym: string = self.SingleElement(metal);
+        const cat: string = self.CationOf(salt);
+        const an: string = self.AnionOf(salt);
         if (cat == "" || an == "") { return self.NoRule(metal, salt); }
-        let catSym: string = self.CatDisplay(cat);
-        let r1: int32 = self.ActivityRank(sym);
-        let r2: int32 = self.ActivityRank(catSym);
+        const catSym: string = self.CatDisplay(cat);
+        const r1: int32 = self.ActivityRank(sym);
+        const r2: int32 = self.ActivityRank(catSym);
         if (r1 == 0 || r2 == 0 || r1 >= r2) {
-            let rs: List<string> = List.New();
+            const rs: List<string> = List.New();
             rs.Push(metal);
             rs.Push(salt);
-            let ph: List<string> = List.New();
+            const ph: List<string> = List.New();
             return new Reaction {
                 Ok: false, Reactants: rs, Products: List.New(), Coefs: List.New(),
                 Phenomena: ph, Equation: "", Note: sym + " 不如 " + catSym + " 活泼，不能置换"
             };
         }
-        let newSalt: string = self.SaltOf(self.CatFromMetal(sym), an);
+        const newSalt: string = self.SaltOf(self.CatFromMetal(sym), an);
         var phen: string = "金属表面析出" + catSym;
         if (catSym == "Cu") { phen = "铁表面析出红色铜，溶液由蓝色变浅绿色"; }
         return self.Build2(metal, salt, newSalt, catSym, phen);
     }
 
     fn ReactDouble(a: string, b: string) -> Reaction {
-        let ca: string = self.CationOf(a);
-        let aa: string = self.AnionOf(a);
-        let cb: string = self.CationOf(b);
-        let ab: string = self.AnionOf(b);
+        const ca: string = self.CationOf(a);
+        const aa: string = self.AnionOf(a);
+        const cb: string = self.CationOf(b);
+        const ab: string = self.AnionOf(b);
         if (ca == "" || aa == "" || cb == "" || ab == "") { return self.NoRule(a, b); }
-        let s1: string = self.SaltOf(ca, ab);
-        let s2: string = self.SaltOf(cb, aa);
-        let i1: int32 = self.Solubility(s1);
-        let i2: int32 = self.Solubility(s2);
+        const s1: string = self.SaltOf(ca, ab);
+        const s2: string = self.SaltOf(cb, aa);
+        const i1: int32 = self.Solubility(s1);
+        const i2: int32 = self.Solubility(s2);
         if (i1 != SOL_INSOLUBLE && i2 != SOL_INSOLUBLE) { return self.NoRule(a, b); }
         var phen: string = "";
         if (i1 == SOL_INSOLUBLE) { phen = "生成" + self.PrecipitateColor(s1) + "沉淀（" + s1 + "）"; }
@@ -1325,7 +1325,7 @@ fn StripDigits(s0: string) -> string {
         if (fuel == "P") { return self.Build2(fuel, oxy, "P2O5", "", "白烟，放热"); }
         if (fuel == "Mg") { return self.Build2(fuel, oxy, "MgO", "", "耀眼白光，白色固体"); }
         if (fuel == "Fe") { return self.Build2(fuel, oxy, "Fe3O4", "", "火星四射，生成黑色固体"); }
-        let c: Map<string, int32> = self.Counts(fuel);
+        const c: Map<string, int32> = self.Counts(fuel);
         if (c.Has("C") && c.Has("H") && c.Len() == 2) {
             return self.Build2(fuel, oxy, "CO2", "H2O", "淡蓝色火焰，放热");
         }
@@ -1333,10 +1333,10 @@ fn StripDigits(s0: string) -> string {
     }
 
     fn NoRule(a: string, b: string) -> Reaction {
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(a);
         rs.Push(b);
-        let ph: List<string> = List.New();
+        const ph: List<string> = List.New();
         return new Reaction {
             Ok: false, Reactants: rs, Products: List.New(), Coefs: List.New(),
             Phenomena: ph, Equation: "", Note: "这两种物质在本规则库中没有反应"
@@ -1345,9 +1345,9 @@ fn StripDigits(s0: string) -> string {
 
     // Single-substance decomposition (加热).
     fn Decompose(f: string) -> Reaction {
-        let rs: List<string> = List.New();
+        const rs: List<string> = List.New();
         rs.Push(f);
-        let ps: List<string> = List.New();
+        const ps: List<string> = List.New();
         var phen: string = "加热，放出气体";
         if (f == "CaCO3") {
             ps.Push("CaO");
@@ -1372,7 +1372,7 @@ fn StripDigits(s0: string) -> string {
             ps.Push("CO2");
             phen = "碳酸不稳定，常温分解";
         } else {
-            let ph: List<string> = List.New();
+            const ph: List<string> = List.New();
             return new Reaction {
                 Ok: false, Reactants: rs, Products: List.New(), Coefs: List.New(),
                 Phenomena: ph, Equation: "", Note: "未知的分解反应"
@@ -1384,7 +1384,7 @@ fn StripDigits(s0: string) -> string {
     // ===== stoichiometry / solutions ======================================
 
     fn Moles(mass: float64, formula: string) -> float64 {
-        let m: float64 = self.MolarMass(formula);
+        const m: float64 = self.MolarMass(formula);
         if (m <= 0.0) { return 0.0; }
         return mass / m;
     }
@@ -1503,7 +1503,7 @@ fn StripDigits(s0: string) -> string {
 }
 
 pub fn NewChem() -> Chem {
-    let c: Chem = new Chem { Elems: List.New(), Ions: List.New() };
+    const c: Chem = new Chem { Elems: List.New(), Ions: List.New() };
     c.Build();
     return c;
 }

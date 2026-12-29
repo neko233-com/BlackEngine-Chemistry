@@ -4,13 +4,13 @@
 import "./Lib.wang" as p;
 
 // FX codes for the presentation layer.
-pub let FX_NONE: int32 = 0;
-pub let FX_PRECIPITATE: int32 = 1;   // 沉淀
-pub let FX_GAS: int32 = 2;           // 气泡 / 气体
-pub let FX_FADE: int32 = 3;          // 褪色 / 变浅
-pub let FX_COLOR_SHIFT: int32 = 4;   // 变色（变绿、变红等）
-pub let FX_HEAT: int32 = 5;          // 放热 / 发光
-pub let FX_SMELL: int32 = 6;         // 刺激性气味
+pub const FX_NONE: int32 = 0;
+pub const FX_PRECIPITATE: int32 = 1;   // 沉淀
+pub const FX_GAS: int32 = 2;           // 气泡 / 气体
+pub const FX_FADE: int32 = 3;          // 褪色 / 变浅
+pub const FX_COLOR_SHIFT: int32 = 4;   // 变色（变绿、变红等）
+pub const FX_HEAT: int32 = 5;          // 放热 / 发光
+pub const FX_SMELL: int32 = 6;         // 刺激性气味
 
 // First matching code wins, in order of how visible the effect is.
 pub fn PhenomenonCode(text: string) -> int32 {
@@ -32,7 +32,7 @@ pub fn EventOf(r: p.Reaction) -> int32 {
     var other: int32 = FX_NONE;
     var i: int32 = 0;
     while (i < r.Phenomena.Len()) {
-        let c: int32 = PhenomenonCode(r.Phenomena.Get(i));
+        const c: int32 = PhenomenonCode(r.Phenomena.Get(i));
         if (c == FX_GAS) { gas = true; }
         if (c == FX_PRECIPITATE) { prec = true; }
         if (c != FX_NONE && other == FX_NONE) { other = c; }
@@ -46,7 +46,7 @@ pub fn EventOf(r: p.Reaction) -> int32 {
 // Coefficients as floats, so the renderer can size bubbles/particles without
 // converting. Index order is reactants then products, as in Reaction.Coefs.
 pub fn PackCoefs(r: p.Reaction) -> List<float64> {
-    let out: List<float64> = List.New();
+    const out: List<float64> = List.New();
     var i: int32 = 0;
     while (i < r.Coefs.Len()) {
         out.Push(r.Coefs.Get(i) as float64);
@@ -61,7 +61,7 @@ pub fn GasMoles(r: p.Reaction) -> float64 {
     var m: float64 = 0.0;
     var i: int32 = 0;
     while (i < r.Products.Len()) {
-        let f: string = r.Products.Get(i);
+        const f: string = r.Products.Get(i);
         if (f == "CO2" || f == "O2" || f == "H2" || f == "Cl2" || f == "SO2" || f == "NH3") {
             m += r.Coefs.Get(r.Reactants.Len() + i) as float64;
         }

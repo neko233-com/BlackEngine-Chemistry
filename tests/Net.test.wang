@@ -2,7 +2,7 @@ import "../src/Net.wang" as n;
 
 @Test
 fn LabKeepsSpeciesSorted() {
-    let l: n.Lab = n.NewLab();
+    const l: n.Lab = n.NewLab();
     l.Add("H2O", 2.0);
     l.Add("NaCl", 1.0);
     l.Add("Fe", 3.0);
@@ -14,7 +14,7 @@ fn LabKeepsSpeciesSorted() {
 
 @Test
 fn AddAndRemoveRoundTripLeavesNothing() {
-    let l: n.Lab = n.NewLab();
+    const l: n.Lab = n.NewLab();
     l.Add("HCl", 0.5);
     l.Add("HCl", -0.5);
     Assert(l.Find("HCl") < 0);
@@ -27,13 +27,13 @@ fn AddAndRemoveRoundTripLeavesNothing() {
 
 @Test
 fn SnapshotRoundTripsHash() {
-    let a: n.Lab = n.NewLab();
+    const a: n.Lab = n.NewLab();
     a.Add("H2O", 2.0);
     a.Add("NaOH", 0.7);
     a.Heat(40.0);
     a.StirOnce();
 
-    let b: n.Lab = n.NewLab();
+    const b: n.Lab = n.NewLab();
     Assert(b.RestoreFrom(n.SnapshotSpecies(a), n.SnapshotData(a)));
     Assert(n.StateHash(b) == n.StateHash(a));
     Assert(b.Temp == 65.0);
@@ -42,11 +42,11 @@ fn SnapshotRoundTripsHash() {
 
 @Test
 fn BadSnapshotIsRejected() {
-    let l: n.Lab = n.NewLab();
+    const l: n.Lab = n.NewLab();
     l.Add("H2O", 1.0);
-    let before: string = n.StateHash(l);
-    let sp: List<string> = n.SnapshotSpecies(l);
-    let data: List<float64> = n.SnapshotData(l);
+    const before: string = n.StateHash(l);
+    const sp: List<string> = n.SnapshotSpecies(l);
+    const data: List<float64> = n.SnapshotData(l);
     // declare two species but ship one
     data.Set(3, 2.0);
     Assert(!l.RestoreFrom(sp, data));
@@ -55,9 +55,9 @@ fn BadSnapshotIsRejected() {
 
 @Test
 fn LockstepQueueIsDeterministic() {
-    let host: n.Lab = n.NewLab();
-    let peer: n.Lab = n.NewLab();
-    let q: n.CmdQueue = n.NewCmdQueue();
+    const host: n.Lab = n.NewLab();
+    const peer: n.Lab = n.NewLab();
+    const q: n.CmdQueue = n.NewCmdQueue();
     q.Cmds.Push(n.AddCmd(1, "H2O", 1.5));
     q.Cmds.Push(n.HeatCmd(2, 30.0));
     q.Cmds.Push(n.AddCmd(3, "NaCl", 0.25));
@@ -83,8 +83,8 @@ fn LockstepQueueIsDeterministic() {
 
 @Test
 fn ResimReachesHostHash() {
-    let host: n.Lab = n.NewLab();
-    let cmds: List<n.Cmd> = List.New();
+    const host: n.Lab = n.NewLab();
+    const cmds: List<n.Cmd> = List.New();
     cmds.Push(n.AddCmd(1, "H2O", 2.0));
     cmds.Push(n.HeatCmd(2, 55.0));
     cmds.Push(n.AddCmd(3, "KOH", 0.4));
@@ -94,16 +94,16 @@ fn ResimReachesHostHash() {
         i += 1;
     }
     host.SetStep(3);
-    let hostHash: string = n.StateHash(host);
+    const hostHash: string = n.StateHash(host);
 
     // a peer that desynced rolls back to an early snapshot and replays
-    let early: n.Lab = n.NewLab();
+    const early: n.Lab = n.NewLab();
     early.Apply(cmds.Get(0));
     early.SetStep(1);
-    let sp: List<string> = n.SnapshotSpecies(early);
-    let data: List<float64> = n.SnapshotData(early);
+    const sp: List<string> = n.SnapshotSpecies(early);
+    const data: List<float64> = n.SnapshotData(early);
 
-    let peer: n.Lab = n.NewLab();
+    const peer: n.Lab = n.NewLab();
     Assert(peer.Resim(sp, data, cmds, 1, 3));
     Assert(n.StateHash(peer) == hostHash);
     Assert(early.TotalMoles() == 2.0);

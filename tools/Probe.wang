@@ -1,7 +1,7 @@
 import "../src/Lib.wang" as k;
 
 fn main() {
-    let c: k.Chem = k.NewChem();
+    const c: k.Chem = k.NewChem();
     Io.Println("SaltOf Al+SO4 = " + c.SaltOf("Al", "SO4"));
     Io.Println("SaltOf Na+CO3 = " + c.SaltOf("Na", "CO3"));
     Io.Println("SaltOf Ca+OH  = " + c.SaltOf("Ca", "OH"));
@@ -15,13 +15,13 @@ fn main() {
     Io.Println("--- solubility");
     Io.Println("KNO3=" + c.SolubilityWord("KNO3") + " AgCl=" + c.SolubilityWord("AgCl") + " BaSO4=" + c.SolubilityWord("BaSO4") + " CaSO4=" + c.SolubilityWord("CaSO4") + " Cu(OH)2=" + c.SolubilityWord("Cu(OH)2") + " NaOH=" + c.SolubilityWord("NaOH"));
     Io.Println("--- reactions");
-    let r1: k.Reaction = c.React("CaCO3", "HCl");
+    const r1: k.Reaction = c.React("CaCO3", "HCl");
     Io.Println("CaCO3+HCl ok=" + ToString(r1.Ok) + " eq=" + r1.Equation + " note=" + r1.Note);
-    let r2: k.Reaction = c.React("AgNO3", "NaCl");
+    const r2: k.Reaction = c.React("AgNO3", "NaCl");
     Io.Println("AgNO3+NaCl ok=" + ToString(r2.Ok) + " eq=" + r2.Equation + " note=" + r2.Note);
-    let r3: k.Reaction = c.React("Fe", "CuSO4");
+    const r3: k.Reaction = c.React("Fe", "CuSO4");
     Io.Println("Fe+CuSO4 ok=" + ToString(r3.Ok) + " eq=" + r3.Equation + " note=" + r3.Note);
-    let r4: k.Reaction = c.React("CO2", "Ca(OH)2");
+    const r4: k.Reaction = c.React("CO2", "Ca(OH)2");
     Io.Println("CO2+Ca(OH)2 ok=" + ToString(r4.Ok) + " eq=" + r4.Equation + " note=" + r4.Note);
     Io.Println("--- math");
     Io.Println("PH(0.01)=" + ToString(c.PH(0.01)) + " gas=" + ToString(c.GasVolumeL(1.0)) + " moles=" + ToString(c.Moles(100.0, "CaCO3")));
